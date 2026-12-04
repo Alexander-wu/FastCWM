@@ -7,7 +7,7 @@
 <meta name="description" content="FastCWM couples chunk-synchronized 3D scene-code patches with a 4-step KV-cached streaming renderer and render-in-the-loop self-improvement, achieving 3.73 s interactive edits, 1.85 s/chunk streaming, and 83.1% task success.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="FastCWM: Streaming Code World Models That Learn from Their Own Renders">
-<meta property="og:description" content="Chunk-synchronized code patches and 4-step KV-cached streaming rendering cut mid-stream edit latency to 3.73 s without re-rendering prefix history, while render-in-the-loop learning reaches 83.1% task success.">
+<meta property="og:description" content="Input Anchor + Code Patch -> Intermediate 3D Proxy -> 4-Step Photoreal Streaming Video. 3.73 s mid-stream edits without prefix restart, 1.85 s/chunk streaming, and 83.1% task success.">
 <meta property="og:url" content="https://alexander-wu.github.io/FastCWM/">
 <meta property="og:image" content="https://alexander-wu.github.io/FastCWM/static/images/og_card.png">
 <meta property="og:image:width" content="1200">
@@ -16,12 +16,13 @@
 <meta name="twitter:title" content="FastCWM: Streaming Code World Models That Learn from Their Own Renders">
 <meta name="twitter:description" content="3.73 s mid-stream edits, 1.85 s/chunk 4-step streaming rendering, and render-in-the-loop learning reaching 83.1% task success.">
 <meta name="twitter:image" content="https://alexander-wu.github.io/FastCWM/static/images/og_card.png">
-<link rel="stylesheet" href="static/css/style.css?v=2">
+<link rel="stylesheet" href="static/css/style.css?v=3">
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
+    <div class="venue-pill">arXiv:2612.01144 &middot; Streaming Code World Model</div>
     <h1>FastCWM: Streaming Code World Models<br>That Learn from Their Own Renders</h1>
     <p class="authors">
       <span><a href="https://alexander-wu.github.io/hao-wu/" target="_blank" rel="noopener">Hao Wu</a><sup>1</sup></span>
@@ -42,11 +43,12 @@
       <span><sup>5</sup>Squirrel AI</span>
       <span><sup>6</sup>UC Merced</span>
     </p>
-    <p class="note">&dagger; Corresponding author &middot; arXiv:2612.01144</p>
+    <p class="note">&dagger; Corresponding author</p>
     <p class="buttons">
-      <a class="btn" href="https://arxiv.org/abs/2612.01144" target="_blank" rel="noopener">arXiv</a>
+      <a class="btn primary" href="https://arxiv.org/abs/2612.01144" target="_blank" rel="noopener">arXiv</a>
       <a class="btn" href="https://arxiv.org/pdf/2612.01144" target="_blank" rel="noopener">PDF</a>
-      <a class="btn" href="#demos">Demos</a>
+      <a class="btn" href="#pipeline">Live Pipeline</a>
+      <a class="btn" href="#proxy-control">Proxy &amp; Edits</a>
       <a class="btn" href="#results">Results</a>
       <a class="btn disabled" aria-disabled="true">Code (coming soon)</a>
     </p>
@@ -55,12 +57,125 @@
 
 <main>
 
-<section class="wrap">
-  <img class="fig teaser-fig" src="static/images/teaser.png" alt="FastCWM teaser: chunk-synchronized delta code patches, 4-step causal streaming renderer with shared KV cache, and render-driven learning">
+<!-- =======================================================
+     HERO CENTERPIECE: LIVE INPUT -> CODE -> 3D PROXY -> RGB
+     ======================================================= -->
+<section class="wrap" id="pipeline">
+  <div class="stage-header">
+    <div class="stage-kicker">Interactive End-to-End Streaming Pipeline</div>
+    <p class="stage-sub">
+      Watch how FastCWM turns an <strong>input anchor frame + command</strong> into chunk-synchronized <strong>3D code patches (&Delta;c<sub>t</sub>)</strong>, rasterizes an <strong>intermediate 3D proxy (p<sub>t</sub>)</strong> in &lt;10 ms, and streams <strong>photoreal video (x&#x0302;<sub>t</sub>)</strong> in 4 causal steps.
+    </p>
+  </div>
+
+  <div class="pipe-bar">
+    <div class="pipe-scenes" id="pipe-scenes">
+      <button class="tab on" data-scene="warehouse">Warehouse Forklift</button>
+      <button class="tab" data-scene="scifi">Sci-Fi Hangar</button>
+      <button class="tab" data-scene="driving">Autonomous Driving</button>
+      <button class="tab" data-scene="upright">Robot Can Upright</button>
+      <button class="tab" data-scene="castle">Castle Courtyard</button>
+    </div>
+    <div class="pipe-actions">
+      <div class="seg" id="pipe-mode">
+        <button class="on" type="button" data-mode="sbs">Side-by-Side</button>
+        <button type="button" data-mode="wipe">Wipe Slider</button>
+      </div>
+      <button class="tab" type="button" id="pipe-play">Pause</button>
+      <button class="tab" type="button" id="pipe-replay">&#8635; Sync</button>
+    </div>
+  </div>
+
+  <div class="pipeline-card">
+    <!-- Row 1: Step 1 (Input) -> Step 2 (Delta Code Patch) -->
+    <div class="pipe-top">
+      <div class="step-box">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">1</span> Input: Anchor Frame a<sub>0</sub> + Command u<sub>t</sub></div>
+          <span class="step-badge">Initial State + Steering</span>
+        </div>
+        <div class="input-body">
+          <div class="anchor-wrap">
+            <img id="pipe-anchor" src="static/pipeline/warehouse_anchor.jpg" alt="Input anchor frame a0">
+            <span class="anchor-tag">Anchor a<sub>0</sub> (Frame 0)</span>
+          </div>
+          <div class="prompt-bubble">
+            <div class="prompt-lbl">Instruction u<sub>t</sub></div>
+            <div id="pipe-prompt">Autonomous orange forklift lifts a loaded wooden pallet, drives forward along the aisle, lowers it onto the loading platform, and backs away cleanly.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipe-arrow-h" aria-hidden="true">&rarr;</div>
+
+      <div class="step-box dark">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">2</span> FastCWM-Code: Chunk Patch &Delta;c<sub>t</sub></div>
+          <span class="step-badge">20&ndash;50 tokens &middot; &lt;0.2 s</span>
+        </div>
+        <div class="phase-pills" id="pipe-phases"></div>
+        <pre class="code-pre" id="pipe-code"></pre>
+      </div>
+    </div>
+
+    <!-- Bridge between Code Patch and Visual Stream -->
+    <div class="pipe-bridge">
+      <span class="bridge-chip">&darr; GPU Proxy Engine (&lt;10 ms/chunk) &middot; Explicit 3D State s<sub>t</sub> = F(s<sub>t&minus;1</sub>, &Delta;c<sub>t</sub>) &darr;</span>
+    </div>
+
+    <!-- Row 2A: Side-by-Side Synced Proxy -> Photoreal Output -->
+    <div class="pipe-videos sbs" id="pipe-sbs">
+      <div class="vid-card">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">3</span> Intermediate 3D Proxy p<sub>t</sub></div>
+          <span class="step-badge" id="pipe-modality">3D Clay Block-Out Proxy</span>
+        </div>
+        <div class="vid-frame">
+          <video id="vid-proxy" src="static/pipeline/warehouse_proxy.mp4" poster="static/pipeline/warehouse_proxy.jpg" autoplay muted loop playsinline></video>
+        </div>
+      </div>
+
+      <div class="pipe-arrow-render" aria-hidden="true">
+        <div>&rarr;</div>
+        <span>4-Step<br>KV Render<br>1.26 s</span>
+      </div>
+
+      <div class="vid-card output-card">
+        <div class="step-head">
+          <div class="step-title"><span class="step-num">4</span> Streaming Photoreal Output x&#x0302;<sub>t</sub></div>
+          <span class="step-badge" id="rgb-live-badge">Chunk 1/9 &middot; KV Cache Active</span>
+        </div>
+        <div class="vid-frame">
+          <video id="vid-rgb" src="static/pipeline/warehouse_rgb.mp4" poster="static/pipeline/warehouse_rgb.jpg" autoplay muted loop playsinline></video>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2B: Interactive Live Video Wipe Slider (Proxy <-> Output) -->
+    <div class="wipe-wrap" id="pipe-wipe">
+      <div class="wipe-stage" id="wipe-stage">
+        <video id="wipe-proxy" src="static/pipeline/warehouse_proxy.mp4" poster="static/pipeline/warehouse_proxy.jpg" muted loop playsinline></video>
+        <video id="wipe-rgb" class="wipe-top" src="static/pipeline/warehouse_rgb.mp4" poster="static/pipeline/warehouse_rgb.jpg" muted loop playsinline></video>
+        <span class="wipe-pill left">3. Intermediate 3D Proxy p<sub>t</sub></span>
+        <span class="wipe-pill right">4. Streaming Photoreal Output x&#x0302;<sub>t</sub></span>
+        <div class="wipe-line" id="wipe-line"></div>
+        <div class="wipe-knob" id="wipe-knob">&harr;</div>
+      </div>
+    </div>
+
+    <!-- Synced Chunk Timeline Scrubber -->
+    <div class="pipe-timeline">
+      <span class="tl-meta" id="tl-frame">Chunk 1/9 &middot; Frame 001/158</span>
+      <input class="tl-range" id="tl-range" type="range" min="0" max="1000" value="0" aria-label="Scrub synchronized proxy and rendered video">
+      <span class="tl-chunks" id="tl-chunks">9 causal chunks &middot; 17f/chunk</span>
+    </div>
+  </div>
+
   <p class="tldr">
     <strong>FastCWM couples chunk-synchronized 3D scene-code patches with a 4-step KV-cached streaming renderer, cutting mid-stream edit latency to 3.73 s without re-rendering prefix history.</strong>
     One-to-one chunk alignment also closes the offline training loop so the code policy learns directly from its own rendered frames, reaching <strong>83.1% task success</strong> on FastCWM-Bench.
   </p>
+
   <div class="metrics-strip">
     <div class="metric-card">
       <div class="metric-val">3.73 s</div>
@@ -90,43 +205,47 @@
 
 <hr class="sep">
 
-<section class="wrap" id="demos">
-  <h2>Interactive Demonstrations</h2>
-
-  <h3>Executable 3D Code Proxy &rarr; Photoreal Streaming Video</h3>
-  <p class="lead">
-    Every 17-frame chunk executes a compact 3D scene-code patch &Delta;c<sub>t</sub> to produce geometric structure proxies (left), which our 4-step causal renderer transforms in lockstep into photoreal video frames (right) across rigid-body driving, warehouse logistics, aerial/sci-fi scenes, articulated manipulation, and medieval environments.
-  </p>
-  <div class="tabs" id="paired-tabs">
-    <button class="tab on" data-src="static/videos/paired_driving.mp4" data-poster="static/videos/paired_driving.jpg" data-cap="Twilight Autonomous Driving: lane-changing traffic dynamics generated from executable 3D scene code (left) and streamed into photoreal night-road RGB with reflections and headlights (right).">Autonomous Driving</button>
-    <button class="tab" data-src="static/videos/paired_warehouse.mp4" data-poster="static/videos/paired_warehouse.jpg" data-cap="Warehouse Forklift Logistics: executable pallet approach, lift, and transport physics (left) synchronized frame-for-frame with industrial warehouse rendering (right).">Warehouse Forklift</button>
-    <button class="tab" data-src="static/videos/paired_scifi.mp4" data-poster="static/videos/paired_scifi.jpg" data-cap="Sci-Fi Hangar Rover &amp; Quadrotor: coordinated ground rover and aerial quadrotor motion rendered causally from explicit 3D trajectories.">Sci-Fi Hangar</button>
-    <button class="tab" data-src="static/videos/paired_upright.mp4" data-poster="static/videos/paired_upright.jpg" data-cap="Articulated Robot Can Upright: Franka arm trajectory contact-verified in 3D state space (left) and rendered with physically consistent shadows and reflections (right).">Robot Can Upright</button>
-    <button class="tab" data-src="static/videos/paired_place.mp4" data-poster="static/videos/paired_place.jpg" data-cap="Tabletop Pick-and-Place: contact-rich grasp and placement trajectory streamed without drift or object hallucination.">Tabletop Pick &amp; Place</button>
-    <button class="tab" data-src="static/videos/paired_castle.mp4" data-poster="static/videos/paired_castle.jpg" data-cap="Medieval Castle Courtyard: large-scale multi-object architectural scene with consistent camera motion and lighting.">Castle Courtyard</button>
-    <button class="tab replay" id="paired-replay">&#8635; Replay</button>
+<!-- =======================================================
+     PROXY ANATOMY, COUNTERFACTUAL EDITS & OPEN-WORLD DEMOS
+     ======================================================= -->
+<section class="wrap" id="proxy-control">
+  <h2>Inside the Intermediate Proxy: Geometry, Style &amp; Counterfactual Control</h2>
+  <div class="tri-cards">
+    <div class="info-card">
+      <span class="ic-tag">Step 2 &rarr; 3 &middot; &lt;10 ms</span>
+      <h4>Explicit 3D Proxy Generation</h4>
+      <p>Each compact patch &Delta;c<sub>t</sub> updates explicit 3D poses and rasterizes clay, depth, semantic, or surface-normal proxies frame-by-frame—providing exact 3D contact and occlusion structure before pixel synthesis.</p>
+    </div>
+    <div class="info-card">
+      <span class="ic-tag">Step 3 &rarr; 4 &middot; F<sub>LF/HF</sub></span>
+      <h4>Frequency-Split Conditioning</h4>
+      <p>Splitting the proxy into low-frequency layout (p<sub>t</sub><sup>LF</sup>) and high-frequency contours (p<sub>t</sub><sup>HF</sup>) locks vehicle silhouettes and lane lines across styles while eliminating 4-step texture washout.</p>
+    </div>
+    <div class="info-card">
+      <span class="ic-tag">3.73 s Mid-Stream Edit</span>
+      <h4>Cached-KV Counterfactual Branching</h4>
+      <p>Editing one symbolic parameter (e.g., flipping a barrier bit or shifting a robot target) branches the proxy and streams the edited RGB suffix directly from the cached KV prefix with zero restart.</p>
+    </div>
   </div>
-  <video id="paired-vid" class="vid" src="static/videos/paired_driving.mp4" poster="static/videos/paired_driving.jpg" autoplay muted loop playsinline controls></video>
-  <p class="cap" id="paired-cap">Twilight Autonomous Driving: lane-changing traffic dynamics generated from executable 3D scene code (left) and streamed into photoreal night-road RGB with reflections and headlights (right).</p>
 
-  <h3>Counterfactual Edits, Multi-Style Lock &amp; Geo-Spectral Rendering</h3>
+  <h3>Counterfactual Interventions, Multi-Style Lock &amp; Geo-Spectral Ablation</h3>
   <p class="lead">
-    Because scene state is explicit 3D code and rendering conditions on separated low/high-frequency geometric channels over a cached KV history, users can flip single state bits, shift manipulation targets mid-stream, or switch visual style without breaking 3D geometry.
+    Switch tabs to inspect how the intermediate 3D proxy governs counterfactual physics, preserves exact geometry across visual styles, and sharpens 4-step rendering.
   </p>
   <div class="tabs" id="ctrl-tabs">
-    <button class="tab on" data-src="static/videos/edit_barrier.mp4" data-poster="static/videos/edit_barrier.jpg" data-cap="Single-bit counterfactual barrier intervention: toggling one state flag in code (top row: 3D proxy) cleanly switches between blocked stop and gate-open traversal in photoreal RGB (bottom row) while preserving scene identity.">Single-Bit Barrier Edit</button>
+    <button class="tab on" data-src="static/videos/edit_barrier.mp4" data-poster="static/videos/edit_barrier.jpg" data-cap="Single-bit counterfactual barrier intervention: toggling one state flag in code (top row: intermediate 3D proxy) cleanly switches between blocked stop and gate-open traversal in photoreal RGB (bottom row) while preserving scene identity.">Single-Bit Barrier Edit</button>
     <button class="tab" data-src="static/videos/edit_robot_shift.mp4" data-poster="static/videos/edit_robot_shift.jpg" data-cap="Counterfactual target-shift robotic grasp: shifting the target object pose in symbolic state steers the manipulator to the new grasp location while keeping the tabletop workspace identical.">Shifted-Target Robot Grasp</button>
-    <button class="tab" data-src="static/videos/control_style3.mp4" data-poster="static/videos/control_style3.jpg" data-cap="Geometry-locked multi-style rendering: identical 3D highway proxy (left) rendered into Synthwave Neon (center) and Daylight Photoreal (right) with exact vehicle alignment.">3-Way Style Lock</button>
+    <button class="tab" data-src="static/videos/control_style3.mp4" data-poster="static/videos/control_style3.jpg" data-cap="Geometry-locked multi-style rendering: the exact same intermediate 3D highway proxy (left) drives both Synthwave Neon (center) and Daylight Photoreal (right) with frame-exact vehicle alignment.">3-Way Style Lock</button>
     <button class="tab" data-src="static/videos/ablation_spectral.mp4" data-poster="static/videos/ablation_spectral.jpg" data-cap="Geo-spectral conditioning ablation: adding low/high-frequency proxy split and spectral supervision (right) removes texture washout and recovers crisp lane lines, rain reflections, and vehicle silhouettes over the base 4-step model (left).">Geo-Spectral Ablation</button>
     <button class="tab" data-src="static/videos/compare_fourway.mp4" data-poster="static/videos/compare_fourway.jpg" data-cap="4-way streaming renderer comparison on the highway scene, comparing 4-step causal streaming variants against SolarRenderer causal playback.">4-Way Renderer Comparison</button>
     <button class="tab replay" id="ctrl-replay">&#8635; Replay</button>
   </div>
   <video id="ctrl-vid" class="vid" src="static/videos/edit_barrier.mp4" poster="static/videos/edit_barrier.jpg" autoplay muted loop playsinline controls></video>
-  <p class="cap" id="ctrl-cap">Single-bit counterfactual barrier intervention: toggling one state flag in code (top row: 3D proxy) cleanly switches between blocked stop and gate-open traversal in photoreal RGB (bottom row) while preserving scene identity.</p>
+  <p class="cap" id="ctrl-cap">Single-bit counterfactual barrier intervention: toggling one state flag in code (top row: intermediate 3D proxy) cleanly switches between blocked stop and gate-open traversal in photoreal RGB (bottom row) while preserving scene identity.</p>
 
   <h3>Long-Horizon &amp; Open-World 1344&times;768 Streaming Rollouts</h3>
   <p class="lead">
-    Anchor-sink attention plus a rolling 5-chunk KV window sustain sharp lighting, rain reflections, and geometry across extended 17-second horizons and diverse open-world scenes at 1344&times;768, 24 fps.
+    Anchor-sink attention plus a rolling 5-chunk KV window sustain sharp lighting, rain reflections, and geometry across extended 17-second horizons and open-world scenes at 1344&times;768, 24 fps.
   </p>
   <div class="tabs" id="open-tabs">
     <button class="tab on" data-src="static/videos/open_rain_long.mp4" data-poster="static/videos/open_rain_long.jpg" data-cap="Rain Sanctuary (408 frames / 17.0 s continuous streaming at 24 fps): anchor-sink KV memory prevents color drift and temporal collapse across 24 consecutive causal chunks.">Rain Sanctuary (17 s &middot; 408 frames)</button>
@@ -140,11 +259,20 @@
 
 <hr class="sep">
 
+<!-- =======================================================
+     METHOD
+     ======================================================= -->
 <section class="wrap" id="method">
   <h2>Method</h2>
   <img class="fig" src="static/images/overview.png" alt="FastCWM system overview: online chunk-synchronized streaming inference and offline render-in-the-loop suffix resampling">
   <p class="cap">
-    <strong>Overview of FastCWM.</strong> (1) During online inference, <em>FastCWM-Code</em> emits compact delta patches &Delta;c<sub>t</sub> (20&ndash;50 tokens, &lt;0.2 s) per 17-frame chunk, a GPU proxy engine updates explicit 3D state s<sub>t</sub> in &lt;10 ms, and <em>FastCWM-Render</em> synthesizes matching RGB frames in 4 causal steps over a rolling KV cache with an anchor sink a<sub>0</sub>. (2) During offline training, a chunk-aligned dual verifier scores both 3D physics and rendered visual alignment, localizes failures to chunk t<sup>*</sup>, resamples suffixes from cached state (s, M)<sub>t<sup>*</sup>&minus;1</sub>, and distills repairs back into a single-pass policy.
+    <strong>System overview.</strong> (1) Online streaming couples <em>FastCWM-Code</em> delta patches &Delta;c<sub>t</sub> (20&ndash;50 tokens, &lt;0.2 s), &lt;10 ms GPU proxy rasterization, and 4-step <em>FastCWM-Render</em> over a rolling 5-chunk KV cache with anchor sink a<sub>0</sub>. (2) Offline render-in-the-loop learning pins physical and visual errors to individual chunks t<sup>*</sup>, resamples suffixes from cached state (s, M)<sub>t<sup>*</sup>&minus;1</sub>, and distills repairs back into single-pass inference.
+  </p>
+
+  <h3>Why Chunk-Synchronized Code World Models?</h3>
+  <img class="fig teaser-fig" src="static/images/teaser.png" alt="Comparison of pixel-only video models, monolithic code models, and FastCWM chunk-synchronized streaming">
+  <p class="cap" style="text-align:center;max-width:760px;margin:8px auto 0;">
+    Pixel-only models drift without 3D state; monolithic code world models invalidate full scripts on edit. FastCWM synchronizes delta code patches, 3D proxies, and causal KV memory per chunk.
   </p>
 
   <h3>Chunk-Synchronized Code Policy &amp; Render-in-the-Loop Learning</h3>
@@ -182,6 +310,9 @@
 
 <hr class="sep">
 
+<!-- =======================================================
+     RESULTS
+     ======================================================= -->
 <section class="wrap" id="results">
   <h2>Results</h2>
 
@@ -207,7 +338,7 @@
           <tr class="hl"><td>+ TP4 + FA3 + AdaLN Tab + VAE (FastCWM)</td><td>1+4</td><td>4.3 s</td><td>3.73 s</td><td>1.85 s</td></tr>
         </tbody>
       </table>
-      <p class="cap">Stepwise latency reduction from an offline 35-step code world model to FastCWM on H100 GPUs (all times in seconds per 17-frame / 0.71 s chunk).</p>
+      <p class="cap">Stepwise latency reduction from an offline 35-step code world model to FastCWM on H100 GPUs (seconds per 17-frame / 0.71 s chunk).</p>
     </div>
     <div>
       <img class="fig" src="static/images/render_pareto.png" alt="Speed-quality Pareto frontier comparing FastCWM-Render against multi-step and few-step video renderers">
@@ -310,6 +441,6 @@
   <p>FastCWM &middot; Project page layout inspired by <a href="https://pohengphchen.github.io/MatNWM/" target="_blank" rel="noopener">MatNWM</a>. Model weights and source code coming soon.</p>
 </footer>
 
-<script src="static/js/site.js"></script>
+<script src="static/js/site.js?v=3"></script>
 </body>
 </html>
