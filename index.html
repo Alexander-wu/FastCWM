@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastCWM: Streaming Code World Models That Learn from Their Own Renders</title>
+<meta name="description" content="FastCWM couples chunk-synchronized 3D scene-code patches with a 4-step KV-cached streaming renderer and render-in-the-loop self-improvement, achieving 3.73 s interactive edits, 1.85 s/chunk streaming, and 83.1% task success.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FastCWM: Streaming Code World Models That Learn from Their Own Renders">
+<meta property="og:description" content="Chunk-synchronized code patches and 4-step KV-cached streaming rendering cut mid-stream edit latency to 3.73 s without re-rendering prefix history, while render-in-the-loop learning reaches 83.1% task success.">
+<meta property="og:url" content="https://alexander-wu.github.io/FastCWM/">
+<meta property="og:image" content="https://alexander-wu.github.io/FastCWM/static/images/og_card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FastCWM: Streaming Code World Models That Learn from Their Own Renders">
+<meta name="twitter:description" content="3.73 s mid-stream edits, 1.85 s/chunk 4-step streaming rendering, and render-in-the-loop learning reaching 83.1% task success.">
+<meta name="twitter:image" content="https://alexander-wu.github.io/FastCWM/static/images/og_card.png">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>FastCWM: Streaming Code World Models<br>That Learn from Their Own Renders</h1>
+    <p class="authors">
+      <span><a href="https://alexander-wu.github.io/hao-wu/" target="_blank" rel="noopener">Hao Wu</a><sup>1</sup></span>
+      <span>Fan Zhang<sup>2</sup></span>
+      <span>Yuqi Li<sup>3</sup></span>
+      <span>Yizhou Zhao<sup>1</sup></span>
+      <span><a href="https://www.ccny.cuny.edu/profiles/yingli-tian" target="_blank" rel="noopener">Yingli Tian</a><sup>3</sup></span>
+      <span>Linsey Pang<sup>4</sup></span>
+      <span>Prakhar Mehrotra<sup>4</sup></span>
+      <span><a href="https://sites.google.com/site/qingsongwen8/" target="_blank" rel="noopener">Qingsong Wen</a><sup>5</sup></span>
+      <span><a href="https://faculty.ucmerced.edu/mhyang/" target="_blank" rel="noopener">Ming-Hsuan Yang</a><sup>6&dagger;</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>Carnegie Mellon University</span>
+      <span><sup>2</sup>CUHK</span>
+      <span><sup>3</sup>CCNY</span>
+      <span><sup>4</sup>PayPal</span>
+      <span><sup>5</sup>Squirrel AI</span>
+      <span><sup>6</sup>UC Merced</span>
+    </p>
+    <p class="note">&dagger; Corresponding author &middot; arXiv:2612.01144</p>
+    <p class="buttons">
+      <a class="btn" href="https://arxiv.org/abs/2612.01144" target="_blank" rel="noopener">arXiv</a>
+      <a class="btn" href="https://arxiv.org/pdf/2612.01144" target="_blank" rel="noopener">PDF</a>
+      <a class="btn" href="#demos">Demos</a>
+      <a class="btn" href="#results">Results</a>
+      <a class="btn disabled" aria-disabled="true">Code (coming soon)</a>
+    </p>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap">
+  <img class="fig teaser-fig" src="static/images/teaser.png" alt="FastCWM teaser: chunk-synchronized delta code patches, 4-step causal streaming renderer with shared KV cache, and render-driven learning">
+  <p class="tldr">
+    <strong>FastCWM couples chunk-synchronized 3D scene-code patches with a 4-step KV-cached streaming renderer, cutting mid-stream edit latency to 3.73 s without re-rendering prefix history.</strong>
+    One-to-one chunk alignment also closes the offline training loop so the code policy learns directly from its own rendered frames, reaching <strong>83.1% task success</strong> on FastCWM-Bench.
+  </p>
+  <div class="metrics-strip">
+    <div class="metric-card">
+      <div class="metric-val">3.73 s</div>
+      <div class="metric-lbl">First edited RGB chunk<br>(vs. 97.8 s reset baseline)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">1.85 s</div>
+      <div class="metric-lbl">Steady chunk latency<br>(1.26 s sampling &middot; 24.6 GB/GPU)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">83.1%</div>
+      <div class="metric-lbl">Task success (Pass@1)<br>(+12.6 pp over SFT &middot; +6.7 pp GRPO)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">0.547</div>
+      <div class="metric-lbl">DOVER visual quality<br>(+0.028 &amp; &minus;65.6% VRAM vs. Solar)</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap narrow">
+  <h2>Abstract</h2>
+  <p class="abstract">
+    Code world models combine executable scene programs with video diffusion for physically structured simulation, yet existing pipelines compile full scripts before offline rendering. Consequently, mid-stream user edits take minutes and force full prefix recomputation, while open-loop execution prevents the code policy from learning from rendered frames. We introduce <strong>FastCWM</strong>, a chunk-synchronized code world model that allows users to steer a simulation in seconds without re-rendering prefix history and learns from its own rendered feedback. At each 17-frame causal chunk, a code agent emits compact state-transition patches &Delta;c<sub>t</sub> over explicit 3D proxies, while a 4-step streaming renderer synthesizes matching video frames over a sliding key-value cache so edits branch immediately from cached memory. One-to-one chunk alignment further enables render-in-the-loop learning during offline training, where physical and visual verifiers localize errors to individual patches and resample suffixes from cached states before distilling repairs into single-pass inference. Evaluated on our <strong>FastCWM-Bench</strong> suite across five rigid-body and articulated domains plus a held-out split, FastCWM runs at 0.38&times; real-time playback pacing (1.85 s per 0.71 s chunk on five H100 GPUs) while keeping interactive edit latency to 3.73 s (4.3 s warm start) and reaching 83.1% task success. We plan to release the model weights and source code.
+  </p>
+</section>
+
+<hr class="sep">
+
+<section class="wrap" id="demos">
+  <h2>Interactive Demonstrations</h2>
+
+  <h3>Executable 3D Code Proxy &rarr; Photoreal Streaming Video</h3>
+  <p class="lead">
+    Every 17-frame chunk executes a compact 3D scene-code patch &Delta;c<sub>t</sub> to produce geometric structure proxies (left), which our 4-step causal renderer transforms in lockstep into photoreal video frames (right) across rigid-body driving, warehouse logistics, aerial/sci-fi scenes, articulated manipulation, and medieval environments.
+  </p>
+  <div class="tabs" id="paired-tabs">
+    <button class="tab on" data-src="static/videos/paired_driving.mp4" data-poster="static/videos/paired_driving.jpg" data-cap="Twilight Autonomous Driving: lane-changing traffic dynamics generated from executable 3D scene code (left) and streamed into photoreal night-road RGB with reflections and headlights (right).">Autonomous Driving</button>
+    <button class="tab" data-src="static/videos/paired_warehouse.mp4" data-poster="static/videos/paired_warehouse.jpg" data-cap="Warehouse Forklift Logistics: executable pallet approach, lift, and transport physics (left) synchronized frame-for-frame with industrial warehouse rendering (right).">Warehouse Forklift</button>
+    <button class="tab" data-src="static/videos/paired_scifi.mp4" data-poster="static/videos/paired_scifi.jpg" data-cap="Sci-Fi Hangar Rover &amp; Quadrotor: coordinated ground rover and aerial quadrotor motion rendered causally from explicit 3D trajectories.">Sci-Fi Hangar</button>
+    <button class="tab" data-src="static/videos/paired_upright.mp4" data-poster="static/videos/paired_upright.jpg" data-cap="Articulated Robot Can Upright: Franka arm trajectory contact-verified in 3D state space (left) and rendered with physically consistent shadows and reflections (right).">Robot Can Upright</button>
+    <button class="tab" data-src="static/videos/paired_place.mp4" data-poster="static/videos/paired_place.jpg" data-cap="Tabletop Pick-and-Place: contact-rich grasp and placement trajectory streamed without drift or object hallucination.">Tabletop Pick &amp; Place</button>
+    <button class="tab" data-src="static/videos/paired_castle.mp4" data-poster="static/videos/paired_castle.jpg" data-cap="Medieval Castle Courtyard: large-scale multi-object architectural scene with consistent camera motion and lighting.">Castle Courtyard</button>
+    <button class="tab replay" id="paired-replay">&#8635; Replay</button>
+  </div>
+  <video id="paired-vid" class="vid" src="static/videos/paired_driving.mp4" poster="static/videos/paired_driving.jpg" autoplay muted loop playsinline controls></video>
+  <p class="cap" id="paired-cap">Twilight Autonomous Driving: lane-changing traffic dynamics generated from executable 3D scene code (left) and streamed into photoreal night-road RGB with reflections and headlights (right).</p>
+
+  <h3>Counterfactual Edits, Multi-Style Lock &amp; Geo-Spectral Rendering</h3>
+  <p class="lead">
+    Because scene state is explicit 3D code and rendering conditions on separated low/high-frequency geometric channels over a cached KV history, users can flip single state bits, shift manipulation targets mid-stream, or switch visual style without breaking 3D geometry.
+  </p>
+  <div class="tabs" id="ctrl-tabs">
+    <button class="tab on" data-src="static/videos/edit_barrier.mp4" data-poster="static/videos/edit_barrier.jpg" data-cap="Single-bit counterfactual barrier intervention: toggling one state flag in code (top row: 3D proxy) cleanly switches between blocked stop and gate-open traversal in photoreal RGB (bottom row) while preserving scene identity.">Single-Bit Barrier Edit</button>
+    <button class="tab" data-src="static/videos/edit_robot_shift.mp4" data-poster="static/videos/edit_robot_shift.jpg" data-cap="Counterfactual target-shift robotic grasp: shifting the target object pose in symbolic state steers the manipulator to the new grasp location while keeping the tabletop workspace identical.">Shifted-Target Robot Grasp</button>
+    <button class="tab" data-src="static/videos/control_style3.mp4" data-poster="static/videos/control_style3.jpg" data-cap="Geometry-locked multi-style rendering: identical 3D highway proxy (left) rendered into Synthwave Neon (center) and Daylight Photoreal (right) with exact vehicle alignment.">3-Way Style Lock</button>
+    <button class="tab" data-src="static/videos/ablation_spectral.mp4" data-poster="static/videos/ablation_spectral.jpg" data-cap="Geo-spectral conditioning ablation: adding low/high-frequency proxy split and spectral supervision (right) removes texture washout and recovers crisp lane lines, rain reflections, and vehicle silhouettes over the base 4-step model (left).">Geo-Spectral Ablation</button>
+    <button class="tab" data-src="static/videos/compare_fourway.mp4" data-poster="static/videos/compare_fourway.jpg" data-cap="4-way streaming renderer comparison on the highway scene, comparing 4-step causal streaming variants against SolarRenderer causal playback.">4-Way Renderer Comparison</button>
+    <button class="tab replay" id="ctrl-replay">&#8635; Replay</button>
+  </div>
+  <video id="ctrl-vid" class="vid" src="static/videos/edit_barrier.mp4" poster="static/videos/edit_barrier.jpg" autoplay muted loop playsinline controls></video>
+  <p class="cap" id="ctrl-cap">Single-bit counterfactual barrier intervention: toggling one state flag in code (top row: 3D proxy) cleanly switches between blocked stop and gate-open traversal in photoreal RGB (bottom row) while preserving scene identity.</p>
+
+  <h3>Long-Horizon &amp; Open-World 1344&times;768 Streaming Rollouts</h3>
+  <p class="lead">
+    Anchor-sink attention plus a rolling 5-chunk KV window sustain sharp lighting, rain reflections, and geometry across extended 17-second horizons and diverse open-world scenes at 1344&times;768, 24 fps.
+  </p>
+  <div class="tabs" id="open-tabs">
+    <button class="tab on" data-src="static/videos/open_rain_long.mp4" data-poster="static/videos/open_rain_long.jpg" data-cap="Rain Sanctuary (408 frames / 17.0 s continuous streaming at 24 fps): anchor-sink KV memory prevents color drift and temporal collapse across 24 consecutive causal chunks.">Rain Sanctuary (17 s &middot; 408 frames)</button>
+    <button class="tab" data-src="static/videos/open_gothic.mp4" data-poster="static/videos/open_gothic.jpg" data-cap="Open-World Gothic Rainy City (1344&times;768, 24 fps): wet cobblestone reflections, architectural lighting, and character traversal streamed causally in 4 steps.">Gothic Rainy City</button>
+    <button class="tab" data-src="static/videos/open_citadel.mp4" data-poster="static/videos/open_citadel.jpg" data-cap="Open-World Cloud Citadel (1344&times;768, 24 fps): atmospheric foliage, stone masonry, and stable third-person camera motion.">Cloud Citadel</button>
+    <button class="tab replay" id="open-replay">&#8635; Replay</button>
+  </div>
+  <video id="open-vid" class="vid" src="static/videos/open_rain_long.mp4" poster="static/videos/open_rain_long.jpg" autoplay muted loop playsinline controls></video>
+  <p class="cap" id="open-cap">Rain Sanctuary (408 frames / 17.0 s continuous streaming at 24 fps): anchor-sink KV memory prevents color drift and temporal collapse across 24 consecutive causal chunks.</p>
+</section>
+
+<hr class="sep">
+
+<section class="wrap" id="method">
+  <h2>Method</h2>
+  <img class="fig" src="static/images/overview.png" alt="FastCWM system overview: online chunk-synchronized streaming inference and offline render-in-the-loop suffix resampling">
+  <p class="cap">
+    <strong>Overview of FastCWM.</strong> (1) During online inference, <em>FastCWM-Code</em> emits compact delta patches &Delta;c<sub>t</sub> (20&ndash;50 tokens, &lt;0.2 s) per 17-frame chunk, a GPU proxy engine updates explicit 3D state s<sub>t</sub> in &lt;10 ms, and <em>FastCWM-Render</em> synthesizes matching RGB frames in 4 causal steps over a rolling KV cache with an anchor sink a<sub>0</sub>. (2) During offline training, a chunk-aligned dual verifier scores both 3D physics and rendered visual alignment, localizes failures to chunk t<sup>*</sup>, resamples suffixes from cached state (s, M)<sub>t<sup>*</sup>&minus;1</sub>, and distills repairs back into a single-pass policy.
+  </p>
+
+  <h3>Chunk-Synchronized Code Policy &amp; Render-in-the-Loop Learning</h3>
+  <div class="two mid">
+    <div>
+      <p>
+        Rather than compiling monolithic scripts that must restart from frame 0 upon any user edit, <strong>FastCWM-Code</strong> parameterizes dynamics as incremental state-transition patches &Delta;c<sub>t</sub> over an explicit 3D scene state s<sub>t</sub>. Built on a 30B-A3B MoE backbone, we freeze the routed code-syntax experts and train a lightweight <em>kinematic bypass</em> so physical reasoning adapts without syntax collapse.
+      </p>
+      <p>
+        Because each code chunk aligns 1-to-1 with a rendered video chunk, an offline <strong>Chunk-Aligned Dual Verifier</strong> evaluates syntax execution (R<sub>exec</sub>), 3D contact/penetration and counterfactual physics (R<sub>phys</sub>), and structure-to-RGB visual alignment (R<sub>vis</sub> = 0.4 Edge-F1 + 0.3 DINO + 0.3 DOVER). Errors are localized to the failing chunk t<sup>*</sup>, suffixes are resampled directly from the cached KV state without restarting prefix history, and verified repairs are distilled into fast single-pass inference.
+      </p>
+    </div>
+    <div>
+      <img class="fig arch-tall" src="static/images/code_arch.png" alt="FastCWM-Code architecture and render-in-the-loop chunk-localized policy optimization">
+      <p class="cap">FastCWM-Code policy architecture with frozen routed MoE experts, trainable kinematic bypass, and chunk-localized suffix resampling.</p>
+    </div>
+  </div>
+
+  <h3>4-Step Streaming Geo-Spectral Renderer</h3>
+  <div class="two mid">
+    <div>
+      <img class="fig" src="static/images/render_arch.png" alt="FastCWM-Render 4-step causal streaming architecture with frequency-split proxy conditioning and TP4+FA3+AdaLN systems stack">
+      <p class="cap">Frequency-split geometric-spectral conditioning and anchor-sink rolling KV cache with TP4 + FlashAttention-3 + AdaLN tabulation.</p>
+    </div>
+    <div>
+      <p>
+        <strong>FastCWM-Render</strong> distills a 35-step causal diffusion teacher into a 4-step streaming generator (NFE = 1/step) using a shared rolling 5-chunk KV cache anchored by initial frame a<sub>0</sub>. Separating proxy conditioning into low-frequency layout channels (p<sub>t</sub><sup>LF</sup>) and high-frequency edge/contour channels (p<sub>t</sub><sup>HF</sup>) with dual-band spectral supervision (L<sub>LF/HF</sub>) closes the visual fidelity gap to 35-step teachers while staying strictly geometry-locked.
+      </p>
+      <p>
+        At inference, combining 4-way tensor parallelism (TP4), FlashAttention-3, and precomputed AdaLN modulation tables cuts sampling latency from 3.93 s to <strong>1.26 s</strong> (<strong>1.61 s</strong> with VAE decoding) and reduces VRAM to <strong>24.6 GB/GPU</strong> (&minus;65.6% total memory vs. SolarRenderer) with zero output change.
+      </p>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<section class="wrap" id="results">
+  <h2>Results</h2>
+
+  <h3>Latency Decomposition &amp; Speed&ndash;Quality Frontier</h3>
+  <div class="two mid">
+    <div class="tbl-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Progressive Configuration</th>
+            <th>GPUs</th>
+            <th>TTFC &darr;</th>
+            <th>1st Edit &darr;</th>
+            <th>Chunk &darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Full Script + 35-Step Offline (Cold)</td><td>4</td><td>182.0 s</td><td>182.0 s</td><td>49.19 s</td></tr>
+          <tr><td>+ 4-Step Causal Streaming</td><td>1+1</td><td>46.2 s</td><td>46.2 s</td><td>6.84 s</td></tr>
+          <tr><td>+ Incremental Delta Patch &Delta;c<sub>t</sub></td><td>1+1</td><td>42.8 s</td><td>41.9 s</td><td>5.38 s</td></tr>
+          <tr><td>+ KV Cache Reuse (No Restart)</td><td>1+1</td><td>42.8 s</td><td>7.95 s</td><td>5.38 s</td></tr>
+          <tr><td>+ Resident Text Encoder (Warm)</td><td>1+1</td><td>6.4 s</td><td>7.95 s</td><td>5.38 s</td></tr>
+          <tr class="hl"><td>+ TP4 + FA3 + AdaLN Tab + VAE (FastCWM)</td><td>1+4</td><td>4.3 s</td><td>3.73 s</td><td>1.85 s</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">Stepwise latency reduction from an offline 35-step code world model to FastCWM on H100 GPUs (all times in seconds per 17-frame / 0.71 s chunk).</p>
+    </div>
+    <div>
+      <img class="fig" src="static/images/render_pareto.png" alt="Speed-quality Pareto frontier comparing FastCWM-Render against multi-step and few-step video renderers">
+      <p class="cap">Speed&ndash;quality Pareto frontier on PAI-Bench-C (1344&times;768, 24 fps): FastCWM-Render matches 35&ndash;50 step offline teachers at 1.26 s sampling latency.</p>
+    </div>
+  </div>
+
+  <h3>Controlled Renderer Evaluation on PAI-Bench-C</h3>
+  <p class="lead">
+    Separating algorithmic conditioning from the shared TP4+FA3+Tab inference stack on the identical MiniMax-H3 Ref2VA backbone (1344&times;768, 24 fps, H100 80 GB).
+  </p>
+  <div class="tbl-scroll">
+    <table class="tbl wide">
+      <thead>
+        <tr>
+          <th>Renderer / Controlled Variant</th>
+          <th>Steps</th>
+          <th>Sample (s) &darr;</th>
+          <th>w/ Dec. (s) &darr;</th>
+          <th>VRAM / GPU (Tot) &darr;</th>
+          <th>VBench &uarr;</th>
+          <th>DOVER &uarr;</th>
+          <th>Edge-F1 &uarr;</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group"><td colspan="8">Same-Backbone Baselines &amp; Frequency-Split Controls (MiniMax-H3)</td></tr>
+        <tr><td>35-Step Causal DF Teacher</td><td>35</td><td>47.90</td><td>49.19</td><td>31.5 GB (126.0)</td><td>81.9</td><td>0.535</td><td>0.858</td></tr>
+        <tr><td>SolarRenderer Causal</td><td>4</td><td>3.60</td><td>3.95</td><td>71.5 GB (286.0)</td><td>80.2</td><td>0.519</td><td>0.838</td></tr>
+        <tr><td>Streaming-CWM F4 Base</td><td>4</td><td>3.93</td><td>4.28</td><td>31.5 GB (126.0)</td><td>80.5</td><td>0.527</td><td>0.842</td></tr>
+        <tr><td>+ Low-Freq Proxy p<sub>t</sub><sup>LF</sup> Only</td><td>4</td><td>3.93</td><td>4.28</td><td>31.5 GB (126.0)</td><td>81.3</td><td>0.534</td><td>0.850</td></tr>
+        <tr><td>+ High-Freq Proxy p<sub>t</sub><sup>HF</sup> Only</td><td>4</td><td>3.93</td><td>4.28</td><td>31.5 GB (126.0)</td><td>81.5</td><td>0.533</td><td>0.861</td></tr>
+        <tr><td>+ Full Frequency-Split (F<sub>LF/HF</sub> + L<sub>LF/HF</sub>)</td><td>4</td><td>3.93</td><td>4.28</td><td>31.5 GB (126.0)</td><td>83.1</td><td>0.547</td><td>0.881</td></tr>
+        <tr class="group"><td colspan="8">Shared Systems Stack (TP4 + FA3 + AdaLN Tab, 4&times;H100)</td></tr>
+        <tr><td>Streaming-CWM F4 (TP4 + FA3 + Tab)</td><td>4</td><td>1.26</td><td>1.61</td><td>24.6 GB (98.4)</td><td>80.5</td><td>0.527</td><td>0.842</td></tr>
+        <tr class="hl"><td>FastCWM-Render (TP4 + FA3 + Tab)</td><td>4</td><td>1.26</td><td>1.61</td><td>24.6 GB (98.4)</td><td>83.1</td><td>0.547</td><td>0.881</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap">FastCWM-Render delivers 2.86&times; faster sampling, 65.6% lower total VRAM, +0.028 DOVER, and +0.043 Edge-F1 over SolarRenderer Causal.</p>
+
+  <h3>Render-in-the-Loop Policy Learning &amp; Ablations</h3>
+  <div class="two mid">
+    <div>
+      <img class="fig" src="static/images/rsi_progression.png" alt="Render-in-the-loop self-improvement progression across 3 iterations and single-variable ablations">
+      <p class="cap">Across three render-in-the-loop iterations, FastCWM-Code steadily improves execution, counterfactual control, and task success while keeping single-pass code latency at 1.38 s.</p>
+    </div>
+    <div class="tbl-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Policy / Ablation (FastCWM-Bench)</th>
+            <th>Exec. &uarr;</th>
+            <th>CF &uarr;</th>
+            <th>Succ. &uarr;</th>
+            <th>DOVER &uarr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Qwen3-30B-A3B (0-Shot)</td><td>45.0</td><td>65.4</td><td>0.0</td><td>0.522</td></tr>
+          <tr><td>Stage-1 Trajectory SFT</td><td>89.2</td><td>79.8</td><td>70.5</td><td>0.531</td></tr>
+          <tr><td>Full-Trajectory GRPO (Matched Budget)</td><td>92.0</td><td>83.4</td><td>76.4</td><td>0.540</td></tr>
+          <tr><td>Stage-1 + Best-of-8 (Test Search)</td><td>94.0</td><td>87.1</td><td>81.2</td><td>0.542</td></tr>
+          <tr><td><em>w/o</em> Kinematic Bypass</td><td>88.1</td><td>79.6</td><td>72.8</td><td>0.533</td></tr>
+          <tr><td>Physics-Only Reward (<em>w/o</em> R<sub>vis</sub>)</td><td>93.8</td><td>87.4</td><td>74.0</td><td>0.524</td></tr>
+          <tr><td>Visual-Only Reward (<em>w/o</em> R<sub>phys</sub>)</td><td>91.0</td><td>69.2</td><td>58.4</td><td>0.544</td></tr>
+          <tr><td>RGB-Only Init (&#x015D;<sub>0</sub> = P<sub>init</sub>(a<sub>0</sub>, u<sub>1</sub>))</td><td>91.8</td><td>84.5</td><td>78.9</td><td>0.543</td></tr>
+          <tr class="hl"><td>FastCWM-Code (Iter 3, 1-Pass)</td><td>94.6</td><td>88.2</td><td>83.1</td><td>0.547</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">Test results on FastCWM-Bench (n = 400 tasks, 3 seeds). Both physical (R<sub>phys</sub>) and visual (R<sub>vis</sub>) feedback are essential: dropping either degrades success by 9.1&ndash;24.7 pp.</p>
+    </div>
+  </div>
+
+  <h3>Chunk-Localized Error Diagnosis &amp; Repair Case Study</h3>
+  <img class="fig" src="static/images/case_study.png" alt="Case study of chunk-localized collision detection and cached-state repair">
+  <p class="cap">
+    <strong>Localized render-in-the-loop repair.</strong> When an initial rollout triggers an interpenetration or contact failure at chunk t<sup>*</sup>, the dual verifier pins credit to that exact patch, freezes the valid prefix KV state, resamples only the suffix patches, and distills the repaired trajectory back into single-pass inference.
+  </p>
+</section>
+
+<hr class="sep">
+
+<section class="wrap narrow" id="bibtex">
+  <h2>BibTeX</h2>
+  <div class="bib-wrap">
+    <button class="copy-btn" id="copy-bib" type="button">Copy</button>
+    <pre class="bib"><code id="bib-code">@article{wu2026fastcwm,
+  title   = {FastCWM: Streaming Code World Models That Learn from Their Own Renders},
+  author  = {Wu, Hao and Zhang, Fan and Li, Yuqi and Zhao, Yizhou and Tian, Yingli and Pang, Linsey and Mehrotra, Prakhar and Wen, Qingsong and Yang, Ming-Hsuan},
+  journal = {arXiv preprint arXiv:2612.01144},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap narrow">
+  <p>FastCWM &middot; Project page layout inspired by <a href="https://pohengphchen.github.io/MatNWM/" target="_blank" rel="noopener">MatNWM</a>. Model weights and source code coming soon.</p>
+</footer>
+
+<script src="static/js/site.js"></script>
+</body>
+</html>
