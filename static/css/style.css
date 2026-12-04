@@ -154,6 +154,7 @@ h4 { font-size: 1.18rem; font-weight: 600; margin: 2.5rem 0 0.55rem; }
   gap: 28px;
   align-items: start;
 }
+.two > * { min-width: 0; }
 .two.mid { align-items: center; }
 
 .cap {
@@ -167,16 +168,21 @@ h4 { font-size: 1.18rem; font-weight: 600; margin: 2.5rem 0 0.55rem; }
 .tbl {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   margin: 6px 0;
 }
 .tbl th, .tbl td {
-  padding: 8px 10px;
+  padding: 7px 8px;
   border-bottom: 1px solid var(--line);
   text-align: center;
   white-space: nowrap;
 }
-.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl th:first-child, .tbl td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+.two .tbl { font-size: 0.85rem; }
+.two .tbl th, .two .tbl td { padding: 7px 6px; }
 .tbl thead th { border-bottom: 2px solid var(--ink); font-weight: 600; }
 .tbl .group td {
   background: var(--soft);
@@ -193,7 +199,7 @@ h4 { font-size: 1.18rem; font-weight: 600; margin: 2.5rem 0 0.55rem; }
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
   margin: 10px 0 12px;
   align-items: center;
 }
@@ -201,10 +207,10 @@ h4 { font-size: 1.18rem; font-weight: 600; margin: 2.5rem 0 0.55rem; }
   border: 1px solid var(--line);
   background: var(--soft);
   color: var(--ink);
-  padding: 7px 14px;
+  padding: 6px 12px;
   border-radius: 999px;
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
