@@ -333,7 +333,7 @@
 
       wipeRatio.style.display = "block";
       const rp = Math.round(curPctX);
-      wipeRatio.style.left = `${Math.min(82, Math.max(18, curPctX)).toFixed(2)}%`;
+      wipeRatio.style.left = "50%";
       wipeRatio.textContent = `Proxy ${rp}% · RGB ${100 - rp}%`;
 
       loupeRing.style.display = "none";
@@ -361,7 +361,7 @@
 
       wipeRatio.style.display = "block";
       const rp = Math.round(curPctX);
-      wipeRatio.style.left = `${Math.min(82, Math.max(18, curPctX)).toFixed(2)}%`;
+      wipeRatio.style.left = "50%";
       wipeRatio.textContent = `Diagonal Scan · ${100 - rp}% Rendered`;
 
       loupeRing.style.display = "none";
