@@ -95,15 +95,46 @@ h2 + h3 { margin-top: 1.25rem; }
 .authors sup { font-size: 0.72em; color: var(--mut); margin-left: 1px; }
 
 .affil {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 18px;
   color: var(--mut);
-  font-size: 0.95rem;
-  margin: 0 0 5px;
+  font-size: 0.96rem;
+  max-width: 980px;
+  margin: 10px auto 8px;
 }
-.affil span { display: inline-block; margin: 0 8px; }
+.affil-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+.affil-item sup {
+  font-size: 0.72em;
+  line-height: 1;
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--mut);
+}
+.affil-logo {
+  height: 22px;
+  width: auto;
+  max-width: 28px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  transform: translateY(-0.5px);
+}
+.affil-logo-icon {
+  height: 19px;
+}
 .note {
   color: var(--mut);
   font-size: 0.86rem;
-  margin: 0 0 20px;
+  margin: 2px 0 20px;
 }
 
 .buttons { margin: 0; }
