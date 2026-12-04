@@ -560,6 +560,7 @@ h2 + h3 { margin-top: 1.25rem; }
 /* Photonic Neural Scan Beam (Vertical & Diagonal) */
 .scan-beam {
   position: absolute;
+  z-index: 10;
   top: -20%;
   bottom: -20%;
   left: 48%;
@@ -591,6 +592,7 @@ h2 + h3 { margin-top: 1.25rem; }
 /* Glassmorphic Drag Handle */
 .wipe-knob {
   position: absolute;
+  z-index: 12;
   top: 50%;
   left: 48%;
   transform: translate(-50%, -50%);
@@ -624,6 +626,7 @@ h2 + h3 { margin-top: 1.25rem; }
 /* Floating split ratio tag riding along the scan line */
 .wipe-ratio {
   position: absolute;
+  z-index: 12;
   top: 14px;
   left: 48%;
   transform: translateX(-50%);
@@ -643,6 +646,7 @@ h2 + h3 { margin-top: 1.25rem; }
 /* Circular X-Ray Loupe Ring */
 .loupe-ring {
   position: absolute;
+  z-index: 12;
   display: none;
   left: 50%;
   top: 50%;
@@ -679,6 +683,7 @@ h2 + h3 { margin-top: 1.25rem; }
 /* Corner stage badges & floating bottom code telemetry HUD */
 .wipe-pill {
   position: absolute;
+  z-index: 11;
   top: 14px;
   padding: 5px 12px;
   border-radius: 999px;
@@ -699,6 +704,7 @@ h2 + h3 { margin-top: 1.25rem; }
 
 .wipe-hud {
   position: absolute;
+  z-index: 12;
   left: 14px;
   right: 14px;
   bottom: 12px;
