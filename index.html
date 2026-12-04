@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="FastCWM: Streaming Code World Models That Learn from Their Own Renders">
 <meta name="twitter:description" content="3.73 s mid-stream edits, 1.85 s/chunk 4-step streaming rendering, and render-in-the-loop learning reaching 83.1% task success.">
 <meta name="twitter:image" content="https://alexander-wu.github.io/FastCWM/static/images/og_card.png">
-<link rel="stylesheet" href="static/css/style.css?v=3">
+<link rel="stylesheet" href="static/css/style.css?v=4">
 </head>
 <body>
 
@@ -91,8 +91,8 @@
     <div class="pipe-top">
       <div class="step-box">
         <div class="step-head">
-          <div class="step-title"><span class="step-num">1</span> Input: Anchor Frame a<sub>0</sub> + Command u<sub>t</sub></div>
-          <span class="step-badge">Initial State + Steering</span>
+          <div class="step-title"><span class="step-num">1</span><span>Input: Anchor a<sub>0</sub> + Command u<sub>t</sub></span></div>
+          <span class="step-badge">Initial State</span>
         </div>
         <div class="input-body">
           <div class="anchor-wrap">
@@ -110,7 +110,7 @@
 
       <div class="step-box dark">
         <div class="step-head">
-          <div class="step-title"><span class="step-num">2</span> FastCWM-Code: Chunk Patch &Delta;c<sub>t</sub></div>
+          <div class="step-title"><span class="step-num">2</span><span>FastCWM-Code: Chunk Patch &Delta;c<sub>t</sub></span></div>
           <span class="step-badge">20&ndash;50 tokens &middot; &lt;0.2 s</span>
         </div>
         <div class="phase-pills" id="pipe-phases"></div>
@@ -120,14 +120,14 @@
 
     <!-- Bridge between Code Patch and Visual Stream -->
     <div class="pipe-bridge">
-      <span class="bridge-chip">&darr; GPU Proxy Engine (&lt;10 ms/chunk) &middot; Explicit 3D State s<sub>t</sub> = F(s<sub>t&minus;1</sub>, &Delta;c<sub>t</sub>) &darr;</span>
+      <span class="bridge-chip"><span>&darr; GPU Proxy Engine (&lt;10 ms/chunk) &middot; Explicit 3D State s<sub>t</sub> = F(s<sub>t&minus;1</sub>, &Delta;c<sub>t</sub>) &darr;</span></span>
     </div>
 
     <!-- Row 2A: Side-by-Side Synced Proxy -> Photoreal Output -->
     <div class="pipe-videos sbs" id="pipe-sbs">
       <div class="vid-card">
         <div class="step-head">
-          <div class="step-title"><span class="step-num">3</span> Intermediate 3D Proxy p<sub>t</sub></div>
+          <div class="step-title"><span class="step-num">3</span><span>Intermediate 3D Proxy p<sub>t</sub></span></div>
           <span class="step-badge" id="pipe-modality">3D Clay Block-Out Proxy</span>
         </div>
         <div class="vid-frame">
@@ -142,7 +142,7 @@
 
       <div class="vid-card output-card">
         <div class="step-head">
-          <div class="step-title"><span class="step-num">4</span> Streaming Photoreal Output x&#x0302;<sub>t</sub></div>
+          <div class="step-title"><span class="step-num">4</span><span>Streaming Photoreal Output x&#x0302;<sub>t</sub></span></div>
           <span class="step-badge" id="rgb-live-badge">Chunk 1/9 &middot; KV Cache Active</span>
         </div>
         <div class="vid-frame">

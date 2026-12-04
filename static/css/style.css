@@ -150,14 +150,18 @@ h2 + h3 { margin-top: 1.25rem; }
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin: 14px 0 12px;
+}
+.pipe-bar .tab {
+  padding: 5px 11px;
+  font-size: 0.83rem;
 }
 .pipe-scenes, .pipe-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 .seg {
   display: inline-flex;
