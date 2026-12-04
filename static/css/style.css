@@ -19,7 +19,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: #fff;
-  font: 16.5px/1.62 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: 17.5px/1.62 "Malayalam MN", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -57,27 +57,27 @@ main > section.wrap:first-child { padding-top: 2rem; padding-bottom: 1.75rem; }
 
 h1 {
   font-size: 2.5rem;
-  line-height: 1.18;
+  line-height: 1.22;
   margin: 0 auto 1.25rem;
   max-width: 980px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
-h2 {
-  font-size: 1.92rem;
-  line-height: 1.2;
-  font-weight: 650;
-  margin: 0 0 1.25rem;
-  text-align: center;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
-h3 {
-  font-size: 1.38rem;
-  line-height: 1.25;
-  font-weight: 600;
-  margin: 3rem 0 1rem;
+h2 {
+  font-size: 1.95rem;
+  line-height: 1.24;
+  font-weight: 700;
+  margin: 0 0 1.25rem;
   text-align: center;
   letter-spacing: -0.01em;
+}
+h3 {
+  font-size: 1.4rem;
+  line-height: 1.28;
+  font-weight: 700;
+  margin: 3rem 0 1rem;
+  text-align: center;
+  letter-spacing: -0.008em;
 }
 h2 + h3 { margin-top: 1.25rem; }
 
