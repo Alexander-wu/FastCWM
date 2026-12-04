@@ -395,7 +395,7 @@ h2 + h3 { margin-top: 1.25rem; }
 
 /* Row 2: Step 3 (3D Proxy) -> Step 4 (Streaming RGB) */
 .pipe-videos.sbs {
-  display: grid;
+  display: none;
   grid-template-columns: 1fr 44px 1fr;
   gap: 10px;
   align-items: center;
@@ -443,26 +443,107 @@ h2 + h3 { margin-top: 1.25rem; }
   object-fit: cover;
 }
 
-/* Interactive Wipe Slider Mode */
+/* =========================================================
+   CINEMATIC INTERACTIVE WIPE / SCANNER / X-RAY LOUPE STAGE
+   ========================================================= */
 .wipe-wrap {
-  display: none;
-  background: #fff;
-  border: 1px solid var(--accent-border);
-  border-radius: 12px;
+  display: block;
+  background: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
   padding: 10px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
 }
+.wipe-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 10px;
+}
+.wipe-styles {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 3px;
+}
+.wipe-style-btn {
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  font: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.wipe-style-btn:hover { color: #e2e8f0; }
+.wipe-style-btn.on {
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+}
+.wipe-right-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sweep-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.14);
+  color: #7dd3fc;
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.sweep-btn.off {
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  color: #94a3b8;
+}
+.sweep-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+.sweep-btn.off .sweep-dot {
+  background: #64748b;
+  box-shadow: none;
+}
+.wipe-hint {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
 .wipe-stage {
   position: relative;
-  border-radius: 9px;
+  border-radius: 10px;
   overflow: hidden;
-  background: #16181d;
+  background: #090d16;
   aspect-ratio: 7 / 4;
-  max-width: 896px;
+  width: 100%;
+  max-width: 960px;
   margin: 0 auto;
   user-select: none;
   cursor: ew-resize;
   touch-action: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
+.wipe-stage.loupe-mode { cursor: none; }
 .wipe-stage video {
   position: absolute;
   inset: 0;
@@ -472,51 +553,197 @@ h2 + h3 { margin-top: 1.25rem; }
   pointer-events: none;
 }
 .wipe-top {
-  clip-path: inset(0 0 0 50%);
+  clip-path: inset(0 0 0 48%);
+  will-change: clip-path;
 }
-.wipe-line {
+
+/* Photonic Neural Scan Beam (Vertical & Diagonal) */
+.scan-beam {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 48%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(56,189,248,0.15), #ffffff 15%, #ffffff 85%, rgba(56,189,248,0.15));
+  box-shadow:
+    0 0 10px 2px rgba(255, 255, 255, 0.85),
+    0 0 24px 6px rgba(56, 189, 248, 0.65),
+    16px 0 44px 12px rgba(37, 99, 235, 0.35);
+  pointer-events: none;
+  will-change: left, transform;
+}
+.scan-beam::after {
+  content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 50%;
-  width: 2px;
-  background: #fff;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.55);
+  left: 1px;
+  width: 68px;
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.26), rgba(37, 99, 235, 0.08) 45%, transparent);
   pointer-events: none;
 }
+.scan-beam.diag {
+  transform-origin: center center;
+  transform: translateX(-50%) rotate(16deg);
+}
+
+/* Glassmorphic Drag Handle */
 .wipe-knob {
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 48%;
   transform: translate(-50%, -50%);
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  color: var(--ink);
-  border: 2px solid var(--accent);
+  background: rgba(15, 23, 42, 0.72);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+  letter-spacing: 1px;
+  box-shadow:
+    0 0 0 5px rgba(56, 189, 248, 0.22),
+    0 6px 22px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: transform 0.12s ease, box-shadow 0.15s ease;
+  will-change: left, top;
+}
+.wipe-stage.dragging .wipe-knob {
+  transform: translate(-50%, -50%) scale(1.1);
+  box-shadow:
+    0 0 0 8px rgba(56, 189, 248, 0.35),
+    0 8px 26px rgba(37, 99, 235, 0.55);
+}
+
+/* Floating split ratio tag riding along the scan line */
+.wipe-ratio {
+  position: absolute;
+  top: 14px;
+  left: 48%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: #e0f2fe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
   pointer-events: none;
 }
+
+/* Circular X-Ray Loupe Ring */
+.loupe-ring {
+  position: absolute;
+  display: none;
+  left: 50%;
+  top: 50%;
+  width: 240px;
+  height: 240px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 2.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 0 0 5px rgba(56, 189, 248, 0.26),
+    0 0 28px rgba(56, 189, 248, 0.55),
+    inset 0 0 18px rgba(56, 189, 248, 0.32);
+  pointer-events: none;
+  will-change: left, top;
+}
+.loupe-ring::after {
+  content: "3D PROXY X-RAY";
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(125, 211, 252, 0.5);
+  color: #7dd3fc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Corner stage badges & floating bottom code telemetry HUD */
 .wipe-pill {
   position: absolute;
-  top: 12px;
-  padding: 4px 11px;
+  top: 14px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
-  color: #fff;
-  font-size: 0.76rem;
+  background: rgba(15, 23, 42, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  font-size: 0.75rem;
   font-weight: 600;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(8px);
   pointer-events: none;
 }
-.wipe-pill.left { left: 12px; }
-.wipe-pill.right { right: 12px; background: rgba(37, 99, 235, 0.88); }
+.wipe-pill.left { left: 14px; }
+.wipe-pill.right {
+  right: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.88), rgba(14, 165, 233, 0.85));
+  border-color: rgba(186, 230, 253, 0.45);
+}
+
+.wipe-hud {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 13px;
+  border-radius: 10px;
+  background: rgba(11, 17, 32, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  color: #e2e8f0;
+  font-size: 0.76rem;
+  pointer-events: none;
+}
+.hud-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #7dd3fc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.hud-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #86efac;
+}
+.hud-live i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
 
 /* Synced Chunk Timeline */
 .pipe-timeline {
@@ -778,4 +1005,8 @@ footer {
   .tbl th, .tbl td { padding: 6px 5px; }
   .tab.replay { margin-left: 0; }
   .pipe-timeline { flex-wrap: wrap; gap: 8px; }
+  .wipe-hint { display: none; }
+  .wipe-hud { font-size: 0.68rem; padding: 6px 9px; }
+  .wipe-pill { font-size: 0.68rem; padding: 4px 8px; }
+  .loupe-ring { width: 164px; height: 164px; }
 }

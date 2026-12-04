@@ -16,7 +16,7 @@
 <meta name="twitter:title" content="FastCWM: Streaming Code World Models That Learn from Their Own Renders">
 <meta name="twitter:description" content="3.73 s mid-stream edits, 1.85 s/chunk 4-step streaming rendering, and render-in-the-loop learning reaching 83.1% task success.">
 <meta name="twitter:image" content="https://alexander-wu.github.io/FastCWM/static/images/og_card.png">
-<link rel="stylesheet" href="static/css/style.css?v=4">
+<link rel="stylesheet" href="static/css/style.css?v=5">
 </head>
 <body>
 
@@ -78,8 +78,8 @@
     </div>
     <div class="pipe-actions">
       <div class="seg" id="pipe-mode">
-        <button class="on" type="button" data-mode="sbs">Side-by-Side</button>
-        <button type="button" data-mode="wipe">Wipe Slider</button>
+        <button class="on" type="button" data-mode="wipe">Wipe Scanner</button>
+        <button type="button" data-mode="sbs">Side-by-Side</button>
       </div>
       <button class="tab" type="button" id="pipe-play">Pause</button>
       <button class="tab" type="button" id="pipe-replay">&#8635; Sync</button>
@@ -151,15 +151,38 @@
       </div>
     </div>
 
-    <!-- Row 2B: Interactive Live Video Wipe Slider (Proxy <-> Output) -->
+    <!-- Row 2B: Cinematic Interactive Wipe Scanner / Diagonal / X-Ray Loupe -->
     <div class="wipe-wrap" id="pipe-wipe">
+      <div class="wipe-topbar">
+        <div class="wipe-styles" id="wipe-styles">
+          <button class="wipe-style-btn on" type="button" data-style="vertical">Vertical Scan</button>
+          <button class="wipe-style-btn" type="button" data-style="diagonal">Diagonal Wipe</button>
+          <button class="wipe-style-btn" type="button" data-style="loupe">X-Ray Loupe</button>
+        </div>
+        <div class="wipe-right-ctl">
+          <span class="wipe-hint" id="wipe-hint">Drag anywhere to peel 3D Proxy &harr; Photoreal RGB</span>
+          <button class="sweep-btn" type="button" id="sweep-toggle">
+            <span class="sweep-dot"></span>
+            <span id="sweep-label">Auto-Sweep: On</span>
+          </button>
+        </div>
+      </div>
       <div class="wipe-stage" id="wipe-stage">
-        <video id="wipe-proxy" src="static/pipeline/warehouse_proxy.mp4" poster="static/pipeline/warehouse_proxy.jpg" muted loop playsinline></video>
-        <video id="wipe-rgb" class="wipe-top" src="static/pipeline/warehouse_rgb.mp4" poster="static/pipeline/warehouse_rgb.jpg" muted loop playsinline></video>
-        <span class="wipe-pill left">3. Intermediate 3D Proxy p<sub>t</sub></span>
-        <span class="wipe-pill right">4. Streaming Photoreal Output x&#x0302;<sub>t</sub></span>
-        <div class="wipe-line" id="wipe-line"></div>
-        <div class="wipe-knob" id="wipe-knob">&harr;</div>
+        <video id="wipe-proxy" src="static/pipeline/warehouse_proxy.mp4" poster="static/pipeline/warehouse_proxy.jpg" autoplay muted loop playsinline></video>
+        <video id="wipe-rgb" class="wipe-top" src="static/pipeline/warehouse_rgb.mp4" poster="static/pipeline/warehouse_rgb.jpg" autoplay muted loop playsinline></video>
+        <span class="wipe-pill left" id="wipe-pill-l">3. 3D Clay Proxy p<sub>t</sub></span>
+        <span class="wipe-pill right" id="wipe-pill-r">4. 4-Step Photoreal Output x&#x0302;<sub>t</sub></span>
+        <div class="wipe-ratio" id="wipe-ratio">Proxy 48% &middot; RGB 52%</div>
+        <div class="scan-beam" id="wipe-line"></div>
+        <div class="wipe-knob" id="wipe-knob">&#10216;&#10217;</div>
+        <div class="loupe-ring" id="loupe-ring"></div>
+        <div class="wipe-hud">
+          <span class="hud-code" id="hud-code">&Delta;c<sub>t</sub>: lift_mast(pallet_load, dz=+0.78m)</span>
+          <span class="hud-meta">
+            <span>4-Step KV &middot; 1.26 s</span>
+            <span class="hud-live"><i></i><span id="hud-chunk">Chunk 1/9</span></span>
+          </span>
+        </div>
       </div>
     </div>
 
@@ -441,6 +464,6 @@
   <p>FastCWM &middot; Project page layout inspired by <a href="https://pohengphchen.github.io/MatNWM/" target="_blank" rel="noopener">MatNWM</a>. Model weights and source code coming soon.</p>
 </footer>
 
-<script src="static/js/site.js?v=3"></script>
+<script src="static/js/site.js?v=5"></script>
 </body>
 </html>
